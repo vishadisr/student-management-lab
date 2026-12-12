@@ -1,3 +1,4 @@
+
 name: DevSecOps Pipeline
 
 on:
@@ -7,19 +8,28 @@ on:
 
 jobs:
   build:
-    name: Build and Test
+    name: Build, Test and SonarCloud Analysis
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
 
-      - name: Build and Test with Maven
-        run: mvn clean verify
+      - name: Build, test and analyze
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B clean verify
+          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.organization=vishadisr
+          -Dsonar.projectKey=vishadisr_student-management-lab
+          -Dsonar.qualitygate.wait=true
